@@ -19,10 +19,22 @@ DodgeChange = 25
 GameOverCheck = false
 
 
-AirProjectileY = -30
+AirProjectileY = -2000
+AirProjectileChange = 10
+
+FloorSpikeX = 4000
+FloorSpikeChange = 10
+
+ScoreValue = 0
+ScoreChange = 0.2
+
+DifficultyValue = 1
+DifficultyCount = 0
+DifficultyChange = 1
+
 
 async function setup() {
-createCanvas(1500, 815);
+createCanvas(1496, 812);
 
 //No Outlines
 noStroke()
@@ -33,6 +45,7 @@ rectMode(CENTER)
   angleMode(DEGREES)
   textAlign(CENTER)
 
+  PKMNFont = await loadFont ('/Assets/PKMN.ttf');
 }
 
 
@@ -56,8 +69,8 @@ ellipse(CloudX2+110, 500, 270, 190)
 
 
 
-CloudX = CloudX - CloudChange
-CloudX2 = CloudX2 - CloudChange
+CloudX = CloudX - CloudChange - DifficultyValue*.5
+CloudX2 = CloudX2 - CloudChange - DifficultyValue*.5
 
 if (CloudX < -380) { 
 CloudX = 1680
@@ -85,6 +98,11 @@ rect(0, 600, 1500, 400)
 pop()
 
 
+//Floor Spike
+fill(255, 255, 0)
+triangle(FloorSpikeX, 540, FloorSpikeX + 150, 540, FloorSpikeX + 75, 450)
+
+
 //Projectile from the sky
 fill(0)
 circle(750,AirProjectileY,70)
@@ -95,7 +113,25 @@ fill(255,0,0, RunnerOpacity)
 circle(RunnerX,RunnerY+100,30)
 
 
+//Score Counter
+//Score Increasing Value
+ScoreValue = ScoreValue + ScoreChange
 
+push()
+fill(0);
+textSize(24);
+textFont(PKMNFont);
+//Rightside Text
+text(`Score  ${int(ScoreValue)}`, 1400, 50)
+text(`DifficultyValue  ${int(DifficultyValue)}`, 1400, 100)
+text(`DifficultyCount  ${int(DifficultyCount)}`, 1400, 150)
+//Leftside Text
+text('Press Left and Right to Dodge', 120, 50)
+text('Press Up to Jump', 100, 75)
+text('Press R to Reset', 100, 100)
+text('Press F to Die', 100, 125)
+text('Spam G if you think youre good at the game', 170, 150)
+pop()
 
 
 
@@ -131,7 +167,7 @@ if (DodgeChange < -25 && ActionLeft == true) {
 if (ActionRight == true) {
 
 RunnerX = RunnerX + DodgeChange
-DodgeChange = DodgeChange - 10
+DodgeChange = DodgeChange - 1
 }
 
 
@@ -142,18 +178,44 @@ if (DodgeChange < -25 && ActionRight == true) {
 }
 
 
-//Air Projectile
-AirProjectileY = AirProjectileY + 1
+//Air Projectile Code
+AirProjectileY = AirProjectileY + AirProjectileChange + DifficultyValue*.25
 
 
-if (AirProjectileY == 2000) {
-AirProjectileY = -30
+if (AirProjectileY > 2000 && GameOverCheck == false) {
+AirProjectileY = -50
+}
+if (AirProjectileY > 2000 && GameOverCheck == true) {
+AirProjectileY = -50
+  AirProjectileChange = 0
 }
 
 
-//Activating the Gameover condition
-if (AirProjectileY == RunnerY && RunnerX == 750) {
+//Activating the Gameover condition if the Runner and Projectile's Y values are close enough, and the Runner is not dodging left or right
+if (AirProjectileY > RunnerY+73 && AirProjectileY < RunnerY+103 && ActionRight == false && ActionLeft == false) {
 GameOverCheck = true
+}
+
+
+//Floor Spike Code
+FloorSpikeX = + FloorSpikeX - FloorSpikeChange - DifficultyValue*.5
+
+if (FloorSpikeX < -300 && GameOverCheck == false) {
+FloorSpikeX = 3000
+}
+
+//Gameover Condition
+if (FloorSpikeX > RunnerX-10 && FloorSpikeX < RunnerX+20 && ActionJump == false ) {
+GameOverCheck = true
+}
+
+
+
+//Speed Increasing!!
+DifficultyCount = DifficultyCount + DifficultyChange
+if (DifficultyCount == 500) {
+  DifficultyValue = DifficultyValue + 1
+  DifficultyCount = 0
 }
 
 
@@ -161,22 +223,28 @@ GameOverCheck = true
 if (GameOverCheck == true) {
 RunnerOpacity = 0
 CloudChange = 0
-GameOverCheck = false
+FloorSpikeChange = 0
+ScoreChange = 0
+DifficultyValue = 0
+DifficultyChange = 0
+}
 }
 
-}
+
+
 
 //Key Press Function
 function keyPressed() {
-  if (key === 'c' && ActionLeft === false && ActionRight === false) {
+  //Dodge Actions
+  if (key === 'ArrowUp') {
 ActionJump = true
   }
 
-  if (key === 'v' && ActionRight === false && ActionJump === false) {
+  if (key === 'ArrowLeft' && ActionRight === false) {
 ActionLeft = true
   }
 
-    if (key === 'b' && ActionJump === false && ActionLeft === false) {
+    if (key === 'ArrowRight' && ActionLeft === false) {
 ActionRight = true
   }
 
@@ -184,9 +252,22 @@ ActionRight = true
 GameOverCheck = true
 }
 
+if (key === 'g') {
+DifficultyValue = DifficultyValue + 10
+}
+
+//Reset Key
   if (key === 'r') {
     RunnerOpacity = 255
     GameOverCheck = false
     CloudChange = 10
+    AirProjectileY = -2000
+    AirProjectileChange = 10
+    FloorSpikeX = 4000
+    FloorSpikeChange = 10
+    ScoreValue = 0
+    ScoreChange = 0.2
+    DifficultyChange = 1
+    DifficultyCount = 0
 }
 }
