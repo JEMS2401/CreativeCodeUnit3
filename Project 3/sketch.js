@@ -45,7 +45,7 @@ rectMode(CENTER)
   angleMode(DEGREES)
   textAlign(CENTER)
 
-  PKMNFont = await loadFont ('/Assets/PKMN.ttf');
+  //PKMNFont = await loadFont ('/Assets/PKMN.ttf');
 }
 
 
@@ -119,8 +119,8 @@ ScoreValue = ScoreValue + ScoreChange
 
 push()
 fill(0);
-textSize(24);
-textFont(PKMNFont);
+textSize(18);
+//textFont(PKMNFont);
 //Rightside Text
 text(`Score  ${int(ScoreValue)}`, 1400, 50)
 text(`DifficultyValue  ${int(DifficultyValue)}`, 1400, 100)
