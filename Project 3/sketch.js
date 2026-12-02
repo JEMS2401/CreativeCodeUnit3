@@ -45,7 +45,7 @@ rectMode(CENTER)
   angleMode(DEGREES)
   textAlign(CENTER)
 
-  PKMNFont = await loadFont ('/Assets/PKMN.ttf');
+  //PKMNFont = await loadFont ('/Assets/PKMN.ttf');
 }
 
 
