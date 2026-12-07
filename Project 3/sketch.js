@@ -3,7 +3,7 @@ CloudX2 = 1680
 CloudChange = 10
 
 RunnerX = 750
-RunnerY = 407
+RunnerY = 507
 
 RunnerOpacity = 255
 
@@ -20,17 +20,27 @@ GameOverCheck = false
 
 
 AirProjectileY = -2000
+AirProjectileX = 750
+AirProjectileY2 = -2000
+AirProjectileX2 = 750
 AirProjectileChange = 10
+let APRandomX = ['450', '750', '750', '1050'];
 
 FloorSpikeX = 4000
 FloorSpikeChange = 10
 
+WallX = -100
+DodgeChangeWall = 5
+
 ScoreValue = 0
 ScoreChange = 0.2
 
-DifficultyValue = 1
+DifficultyValue = 0
 DifficultyCount = 0
 DifficultyChange = 1
+
+//Randomness to the Obstacle's Spawn Positions
+let RandomArray = ['0', '50', '100', '150', '200', '300'];
 
 
 async function setup() {
@@ -45,7 +55,7 @@ rectMode(CENTER)
   angleMode(DEGREES)
   textAlign(CENTER)
 
-  //PKMNFont = await loadFont ('/Assets/PKMN.ttf');
+  PKMNFont = await loadFont ('/Assets/PKMN.ttf');
 }
 
 
@@ -99,28 +109,36 @@ pop()
 
 
 //Floor Spike
+push()
+rectMode(CORNER)
 fill(255, 255, 0)
-triangle(FloorSpikeX, 540, FloorSpikeX + 150, 540, FloorSpikeX + 75, 450)
-
+rect(FloorSpikeX, 540, -50, -150)
+pop()
 
 //Projectile from the sky
 fill(0)
-circle(750,AirProjectileY,70)
+circle(AirProjectileX,AirProjectileY,70)
+circle(AirProjectileX2,AirProjectileY2,70)
+
+
+//Wall
+fill(255, 0, 0)
+circle(WallX, 507, 30)
 
 
 //Runner
 fill(255,0,0, RunnerOpacity)
-circle(RunnerX,RunnerY+100,30)
+circle(RunnerX,RunnerY,30)
 
 
 //Score Counter
 //Score Increasing Value
-ScoreValue = ScoreValue + ScoreChange
+ScoreValue = ScoreValue + ScoreChange + DifficultyValue/24
 
 push()
 fill(0);
-textSize(18);
-//textFont(PKMNFont);
+textSize(24);
+textFont(PKMNFont);
 //Rightside Text
 text(`Score  ${int(ScoreValue)}`, 1400, 50)
 text(`DifficultyValue  ${int(DifficultyValue)}`, 1400, 100)
@@ -144,7 +162,7 @@ JumpChange = JumpChange - 1
 
 //Resets the variables when back in default position
 if (JumpChange < -25 && ActionJump == true) {
-  RunnerY = 407
+  RunnerY = 507
   JumpChange = 25
   ActionJump = false
 }
@@ -182,33 +200,87 @@ if (DodgeChange < -25 && ActionRight == true) {
 AirProjectileY = AirProjectileY + AirProjectileChange + DifficultyValue*.25
 
 
-if (AirProjectileY > 2000 && GameOverCheck == false) {
-AirProjectileY = -50
+if (AirProjectileY > 2000 && GameOverCheck == false && DifficultyValue < 5) {
+AirProjectileY = -50 - random(RandomArray)
+AirProjectileX = 750
+}
+if (AirProjectileY > 2000 && GameOverCheck == false && DifficultyValue > 4) {
+AirProjectileY = -50 - random(RandomArray)
+AirProjectileX = random(APRandomX)
 }
 if (AirProjectileY > 2000 && GameOverCheck == true) {
 AirProjectileY = -50
   AirProjectileChange = 0
 }
 
-
 //Activating the Gameover condition if the Runner and Projectile's Y values are close enough, and the Runner is not dodging left or right
-if (AirProjectileY > RunnerY+73 && AirProjectileY < RunnerY+103 && ActionRight == false && ActionLeft == false) {
+if (AirProjectileY > RunnerY-30 && AirProjectileY < RunnerY+30 && AirProjectileX > RunnerX-30 && AirProjectileX < RunnerX+30) {
 GameOverCheck = true
 }
+
+
+//Air Projectile Code2
+if (DifficultyValue > 12 || GameOverCheck == true) {
+AirProjectileY2 = AirProjectileY2 + AirProjectileChange + DifficultyValue*.25
+
+
+if (AirProjectileY2 > 2000 && GameOverCheck == false) {
+AirProjectileY2 = -50 - random(RandomArray)*2
+AirProjectileX2 = random(APRandomX)
+}
+if (AirProjectileY2 > 2000 && GameOverCheck == true) {
+AirProjectileY2 = -50
+  AirProjectileChange = 0
+}
+
+
+//Activating the Gameover condition if the Runner and Projectile's Y values are close enough, and the Runner is not dodging left or right
+if (AirProjectileY2 > RunnerY-30 && AirProjectileY2 < RunnerY+30 && AirProjectileX2 > RunnerX-30 && AirProjectileX2 < RunnerX+30) {
+GameOverCheck = true
+}
+}
+
+
+
 
 
 //Floor Spike Code
 FloorSpikeX = + FloorSpikeX - FloorSpikeChange - DifficultyValue*.5
 
 if (FloorSpikeX < -300 && GameOverCheck == false) {
-FloorSpikeX = 3000
+FloorSpikeX = 3000 - random(RandomArray)
 }
 
 //Gameover Condition
-if (FloorSpikeX > RunnerX-10 && FloorSpikeX < RunnerX+20 && ActionJump == false ) {
+if (FloorSpikeX > RunnerX-10 && FloorSpikeX < RunnerX+50 && ActionJump == false ) {
 GameOverCheck = true
 }
 
+
+//Wall Code. Continuously Moving after Difficulty 6
+if (DifficultyValue > 6 && ActionLeft == false && ActionRight == false) {
+WallX = WallX + 0.5 + DifficultyValue*0.05
+DodgeChangeWall = 5
+}
+//if you dodge left, it gets faster
+if (DifficultyValue > 6 && ActionLeft == true) {
+WallX = WallX + DodgeChangeWall + DifficultyValue*0.05
+
+DodgeChangeWall = DodgeChangeWall - 0.1
+}
+
+//If you dodge right, it slows down
+if (DifficultyValue > 6 && ActionRight == true && WallX > -100) {
+WallX = WallX - 2 - DodgeChangeWall
+
+DodgeChangeWall = DodgeChangeWall - 0.1
+}
+
+
+//Gameover condition if they get within the Runner's X value
+if (WallX > RunnerX && ActionJump == false) {
+GameOverCheck = true
+}
 
 
 //Speed Increasing!!
@@ -229,7 +301,6 @@ DifficultyValue = 0
 DifficultyChange = 0
 }
 }
-
 
 
 
@@ -261,13 +332,18 @@ DifficultyValue = DifficultyValue + 10
     RunnerOpacity = 255
     GameOverCheck = false
     CloudChange = 10
+    AirProjectileX = 750
     AirProjectileY = -2000
+    AirProjectileX2 = 750
+    AirProjectileY2 = -2000
     AirProjectileChange = 10
     FloorSpikeX = 4000
     FloorSpikeChange = 10
     ScoreValue = 0
     ScoreChange = 0.2
+    DifficultyValue = 0
     DifficultyChange = 1
     DifficultyCount = 0
+    WallX = -100
 }
 }
