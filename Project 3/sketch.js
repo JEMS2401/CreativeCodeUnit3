@@ -66,22 +66,22 @@ rectMode(CENTER)
   angleMode(DEGREES)
   textAlign(CENTER)
 
-  PKMNFont = await loadFont ('/Assets/PKMN.ttf');
-  DeerIdle = await loadImage ('/Assets/BG_Chara_Sprites0002.png')
-  DeerThrow = await loadImage ('/Assets/BG_Chara_Sprites0003.png')
-  CatIdle = await loadImage ('/Assets/BG_Chara_Sprites0004.png')
-  CatPoint = await loadImage ('/Assets/BG_Chara_Sprites0005.png')
-  RabbitIdle = await loadImage ('/Assets/BG_Chara_Sprites0006.png')
-  RabbitJump = await loadImage ('/Assets/BG_Chara_Sprites0007.png')
-  CloudSprite = await loadImage ('/Assets/Cloud_Sprite.png')
+  PKMNFont = await loadFont ('./Assets/PKMN.ttf');
+  DeerIdle = await loadImage ('./Assets/BG_Chara_Sprites0002.png')
+  DeerThrow = await loadImage ('./Assets/BG_Chara_Sprites0003.png')
+  CatIdle = await loadImage ('./Assets/BG_Chara_Sprites0004.png')
+  CatPoint = await loadImage ('./Assets/BG_Chara_Sprites0005.png')
+  RabbitIdle = await loadImage ('./Assets/BG_Chara_Sprites0006.png')
+  RabbitJump = await loadImage ('./Assets/BG_Chara_Sprites0007.png')
+  CloudSprite = await loadImage ('./Assets/Cloud_Sprite.png')
 
-  AppleSprite = await loadImage ('/Assets/FG_Sprites0001.png')
-  PaintSprite = await loadImage ('/Assets/FG_Sprites0002.png')
-  RunnerIdle = await loadImage ('/Assets/FG_Sprites0003.png')
-  RunnerRight = await loadImage ('/Assets/FG_Sprites0004.png')
-  RunnerLeft = await loadImage ('/Assets/FG_Sprites0005.png')
-  RunnerJump = await loadImage ('/Assets/FG_Sprites0006.png')
-  RabbitRun = await loadImage ('/Assets/FG_Sprites0007.png')
+  AppleSprite = await loadImage ('./Assets/FG_Sprites0001.png')
+  PaintSprite = await loadImage ('./Assets/FG_Sprites0002.png')
+  RunnerIdle = await loadImage ('./Assets/FG_Sprites0003.png')
+  RunnerRight = await loadImage ('./Assets/FG_Sprites0004.png')
+  RunnerLeft = await loadImage ('./Assets/FG_Sprites0005.png')
+  RunnerJump = await loadImage ('./Assets/FG_Sprites0006.png')
+  RabbitRun = await loadImage ('./Assets/FG_Sprites0007.png')
 
 //Sprites
 DeerState = DeerThrow
